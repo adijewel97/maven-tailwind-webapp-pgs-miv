@@ -71,6 +71,90 @@
     const showmessagedlg = showMessageDlg;
     const showMessage = showMessageDlg;
 
+    // ==== Fungsi Baru untuk Konfirmasi (Pengganti confirm()) ====
+    function showConfirmDlg(text, onYesCallback) {
+        let modal = document.getElementById("globalMessageModal");
+        let messageLabel = document.getElementById("globalMessagelabel");
+        let messageIcon = document.getElementById("globalMessageIcon");
+        let labelText = document.getElementById("globalLabelText");
+        let messageText = document.getElementById("globalMessageText");
+        let closeBtn = document.getElementById("globalCloseModalBtn");
+
+        if (modal && messageText) {
+            // Set Tampilan untuk Konfirmasi
+            messageIcon.textContent = "❓";
+            messageLabel.className = "text-base font-semibold text-blue-600 flex items-center gap-1.5";
+            labelText.textContent = "Konfirmasi";
+            messageText.textContent = text;
+
+            // Ubah tombol Close menjadi tombol Batal, dan buat wadah untuk tombol Ya
+            let footerDiv = closeBtn.parentElement;
+            
+            // Cek apakah tombol 'Ya' sudah pernah dibuat sebelumnya agar tidak duplikat
+            let yesBtn = document.getElementById("globalYesModalBtn");
+            if (!yesBtn) {
+                yesBtn = document.createElement("button");
+                yesBtn.id = "globalYesModalBtn";
+                yesBtn.className = "bg-blue-600 hover:bg-blue-700 text-white text-sm px-3 py-1.5 rounded-lg transition duration-150 mr-2";
+                yesBtn.textContent = "Ya";
+                // Sisipkan tombol Ya sebelum tombol Close
+                footerDiv.insertBefore(yesBtn, closeBtn);
+            }
+
+            // Ubah teks tombol Close menjadi "Batal"
+            closeBtn.textContent = "Batal";
+
+            // Bersihkan event listener lama dengan clone node
+            let newYesBtn = yesBtn.cloneNode(true);
+            yesBtn.parentNode.replaceChild(newYesBtn, yesBtn);
+
+            let newCloseBtn = closeBtn.cloneNode(true);
+            closeBtn.parentNode.replaceChild(newCloseBtn, closeBtn);
+
+            // Event klik "Ya"
+            newYesBtn.addEventListener("click", function() {
+                closeGlobalModal();
+                resetModalToDefault(); // Kembalikan bentuk modal ke semula
+                if (typeof onYesCallback === "function") {
+                    onYesCallback();
+                }
+            });
+
+            // Event klik "Batal" / Close
+            newCloseBtn.addEventListener("click", function() {
+                closeGlobalModal();
+                resetModalToDefault();
+            });
+
+            // Tampilkan modal
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        } else {
+            // Fallback jika DOM belum siap
+            if (confirm(text)) {
+                if (typeof onYesCallback === "function") onYesCallback();
+            }
+        }
+    }
+
+    // ==== Fungsi Pembantu untuk Mengembalikan Tombol Modal ke Semula ====
+    function resetModalToDefault() {
+        let closeBtn = document.getElementById("globalCloseModalBtn");
+        let yesBtn = document.getElementById("globalYesModalBtn");
+        
+        if (closeBtn) {
+            closeBtn.textContent = "Close";
+            // Kembalikan event listener tombol Close ke fungsi bawaan semula
+            let freshCloseBtn = closeBtn.cloneNode(true);
+            closeBtn.parentNode.replaceChild(freshCloseBtn, closeBtn);
+            freshCloseBtn.addEventListener("click", closeGlobalModal);
+        }
+        
+        if (yesBtn) {
+            yesBtn.remove(); // Hapus tombol 'Ya' agar tidak mengganggu modal pesan biasa
+        }
+    }
+
     // ==== Fungsi Menutup Modal ====
     function closeGlobalModal() {
         let modal = document.getElementById("globalMessageModal");

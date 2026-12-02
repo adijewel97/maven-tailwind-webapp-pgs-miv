@@ -1,0 +1,23 @@
+2026-11-03 16:17:06.923 - INFO: [INIT] Koneksi dual database (MIV & Modiv) berhasil diinisialisasi.
+2026-11-03 16:17:06.924 - INFO: [POST REQUEST] Parameter act diterima: null
+2026-11-03 16:17:06.925 - INFO: [PROSES UTAMA] Parameter 'tanggal' yang diterima dari UI: 20261103
+2026-11-03 16:17:06.925 - INFO: [SERVICE CALL] Memanggil Stored Procedure monlap_rekonflag_p2apst_vs_modiv_perva dengan vblnUsulan=202611 dan vtglFlag=20261103
+2026-11-03 16:17:11.772 - INFO: [SERVICE SUCCESS] Berhasil membaca data grid. Jumlah baris: 1
+2026-11-03 16:17:14.488 - INFO: [POST REQUEST] Parameter act diterima: null
+2026-11-03 16:17:14.488 - INFO: [PROSES UTAMA] Parameter 'tanggal' yang diterima dari UI: 20261030
+2026-11-03 16:17:14.490 - INFO: [SERVICE CALL] Memanggil Stored Procedure monlap_rekonflag_p2apst_vs_modiv_perva dengan vblnUsulan=202610 dan vtglFlag=20261030
+2026-11-03 16:17:21.506 - INFO: [SERVICE SUCCESS] Berhasil membaca data grid. Jumlah baris: 1
+2026-11-03 16:17:30.096 - INFO: [POST REQUEST] Parameter act diterima: syncAndRead
+2026-11-03 16:17:31.575 - INFO: [POST REQUEST] Parameter act diterima: null
+2026-11-03 16:17:31.575 - INFO: [PROSES UTAMA] Parameter 'tanggal' yang diterima dari UI: 20261030
+2026-11-03 16:17:31.576 - INFO: [SERVICE CALL] Memanggil Stored Procedure monlap_rekonflag_p2apst_vs_modiv_perva dengan vblnUsulan=202610 dan vtglFlag=20261030
+2026-11-03 16:17:33.542 - INFO: [SERVICE SUCCESS] Berhasil membaca data grid. Jumlah baris: 52
+2026-11-03 16:19:11.213 - INFO: [POST REQUEST] Parameter act diterima: syncAndRead
+2026-11-03 16:19:12.605 - INFO: [POST REQUEST] Parameter act diterima: null
+2026-11-03 16:19:12.605 - INFO: [PROSES UTAMA] Parameter 'tanggal' yang diterima dari UI: 20261031
+2026-11-03 16:19:12.605 - INFO: [SERVICE CALL] Memanggil Stored Procedure monlap_rekonflag_p2apst_vs_modiv_perva dengan vblnUsulan=202610 dan vtglFlag=20261031
+2026-11-03 16:19:14.569 - INFO: [SERVICE SUCCESS] Berhasil membaca data grid. Jumlah baris: 6
+2026-11-03 16:22:07.167 - INFO: [POST REQUEST] Parameter act diterima: null
+2026-11-03 16:22:07.167 - INFO: [PROSES UTAMA] Parameter 'tanggal' yang diterima dari UI: 20261030
+2026-11-03 16:22:07.167 - INFO: [SERVICE CALL] Memanggil Stored Procedure monlap_rekonflag_p2apst_vs_modiv_perva dengan vblnUsulan=202610 dan vtglFlag=20261030
+2026-11-03 16:22:09.150 - INFO: [SERVICE SUCCESS] Berhasil membaca data grid. Jumlah baris: 52

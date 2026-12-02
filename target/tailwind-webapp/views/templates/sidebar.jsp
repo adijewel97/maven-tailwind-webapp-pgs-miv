@@ -12,7 +12,9 @@
         "monitoring-pending-ap2t-p2apst".equals(menuAttr) ||
         "monitoring-rekon-bank-upi".equals(menuAttr) ||
         "Struk-bank-miv".equals(menuAttr) ||
-        "chek-filertxt-bank".equals(menuAttr);
+        "chek-filertxt-bank".equals(menuAttr) ||
+        "chek-flag=p2apst-modiv".equals(menuAttr)
+        ;
 %>
 
 <div class="flex flex-col h-full">
@@ -136,6 +138,17 @@
                           : "text-gray-300 hover:bg-cyan-600 hover:text-white" %>">
               <i class="fas fa-search w-4 text-center text-xs opacity-80"></i>
               <span class="sidebar-text">Chek File (TXT & RCN)</span>
+            </a>
+          </li>
+          <li>
+            <a href="index.jsp?page=/views/monitoring/mon04_rekon_p2apst_vs_modiv.jsp&menu=chek-flag=p2apst-modiv"
+               title="Chek Flag Lunas P2APST Vs MODIV DEBET BANK"
+               class="flex items-center gap-2 px-4 py-2 rounded-md transition text-sm
+                      <%= "chek-flag=p2apst-modiv".equals(menuAttr)
+                          ? "bg-cyan-800 text-white font-semibold"
+                          : "text-gray-300 hover:bg-cyan-600 hover:text-white" %>">
+              <i class="fas fa-search w-4 text-center text-xs opacity-80"></i>
+              <span class="sidebar-text">Chek Flag Lunas P2APST Vs MODIV DEBET BANK</span>
             </a>
           </li>
         </ul>

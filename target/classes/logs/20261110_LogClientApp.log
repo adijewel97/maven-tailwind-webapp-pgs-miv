@@ -1,0 +1,16 @@
+2026-11-10 15:33:35.001 - INFO: draw = 1
+2026-11-10 15:33:35.002 - INFO: offset (startIndex) = 0
+2026-11-10 15:33:35.002 - INFO: limit (length) = 10
+2026-11-10 15:33:35.002 - INFO: sortBy = KD_DIST ASC
+2026-11-10 15:33:35.002 - INFO: searchValue = 
+2026-11-10 15:33:35.002 - INFO: vbln_usulan = 
+2026-11-10 15:33:35.002 - INFO: vkd_bank = 
+2026-11-10 15:33:35.002 - INFO: vkd_dist = 
+2026-11-10 15:37:03.754 - INFO: draw = 2
+2026-11-10 15:37:03.756 - INFO: offset (startIndex) = 0
+2026-11-10 15:37:03.756 - INFO: limit (length) = 10
+2026-11-10 15:37:03.756 - INFO: sortBy = KD_DIST ASC
+2026-11-10 15:37:03.756 - INFO: searchValue = 
+2026-11-10 15:37:03.757 - INFO: vbln_usulan = 202606
+2026-11-10 15:37:03.757 - INFO: vkd_bank = 111
+2026-11-10 15:37:03.757 - INFO: vkd_dist = 00
