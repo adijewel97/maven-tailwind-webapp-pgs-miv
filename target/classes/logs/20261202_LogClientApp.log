@@ -161,3 +161,18 @@
 2026-12-02 13:17:22.738 - INFO: [SERVICE CALL] Memanggil Stored Procedure monlap_rekonflag_p2apst_vs_modiv_perva dengan vblnUsulan=202612 dan vtglFlag=20261202
 2026-12-02 13:17:24.744 - INFO: [SERVICE SUCCESS] Berhasil membaca data grid. Jumlah baris: 1
 2026-12-02 13:17:26.527 - INFO: [POST REQUEST] Parameter act diterima: detailData
+2026-12-02 14:02:58.827 - INFO: [INIT] Koneksi dual database (MIV & Modiv) berhasil diinisialisasi.
+2026-12-02 14:02:58.829 - INFO: [POST REQUEST] Parameter act diterima: null
+2026-12-02 14:02:58.829 - INFO: [PROSES UTAMA] Parameter 'tanggal' yang diterima dari UI: 20261202
+2026-12-02 14:02:58.831 - INFO: [SERVICE CALL] Memanggil Stored Procedure monlap_rekonflag_p2apst_vs_modiv_perva dengan vblnUsulan=202612 dan vtglFlag=20261202
+2026-12-02 14:03:00.679 - INFO: [SERVICE SUCCESS] Berhasil membaca data grid. Jumlah baris: 1
+2026-12-02 14:03:04.777 - INFO: [POST REQUEST] Parameter act diterima: syncAndRead
+2026-12-02 14:03:06.543 - INFO: [POST REQUEST] Parameter act diterima: null
+2026-12-02 14:03:06.544 - INFO: [PROSES UTAMA] Parameter 'tanggal' yang diterima dari UI: 20261202
+2026-12-02 14:03:06.544 - INFO: [SERVICE CALL] Memanggil Stored Procedure monlap_rekonflag_p2apst_vs_modiv_perva dengan vblnUsulan=202612 dan vtglFlag=20261202
+2026-12-02 14:03:08.219 - INFO: [SERVICE SUCCESS] Berhasil membaca data grid. Jumlah baris: 1
+2026-12-02 14:03:16.220 - INFO: [POST REQUEST] Parameter act diterima: syncAndRead
+2026-12-02 14:03:17.502 - INFO: [POST REQUEST] Parameter act diterima: null
+2026-12-02 14:03:17.502 - INFO: [PROSES UTAMA] Parameter 'tanggal' yang diterima dari UI: 20261201
+2026-12-02 14:03:17.502 - INFO: [SERVICE CALL] Memanggil Stored Procedure monlap_rekonflag_p2apst_vs_modiv_perva dengan vblnUsulan=202612 dan vtglFlag=20261201
+2026-12-02 14:03:19.189 - INFO: [SERVICE SUCCESS] Berhasil membaca data grid. Jumlah baris: 1

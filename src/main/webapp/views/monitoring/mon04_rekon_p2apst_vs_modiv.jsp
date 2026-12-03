@@ -891,21 +891,51 @@
                 return;
             }
 
+            // Helper parsing angka format Indonesia maupun standar agar tersimpan sebagai Number murni di Excel
+            const parseIdNumber = (val) => {
+                if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+                if (val == null) return 0;
+                const str = String(val).trim();
+                if (!str) return 0;
+
+                if (str.includes(',') && str.includes('.')) {
+                    const cleaned = str.replace(/\./g, '').replace(',', '.');
+                    const num = parseFloat(cleaned);
+                    return Number.isFinite(num) ? num : 0;
+                }
+
+                if (str.includes(',')) {
+                    const cleaned = str.replace(',', '.');
+                    const num = parseFloat(cleaned);
+                    return Number.isFinite(num) ? num : 0;
+                }
+
+                const dotParts = str.split('.');
+                if (dotParts.length > 2) {
+                    const num = parseFloat(str.replace(/\./g, ''));
+                    return Number.isFinite(num) ? num : 0;
+                }
+
+                const num = parseFloat(str);
+                return Number.isFinite(num) ? num : 0;
+            };
+
             try {
-                 const headers = {
-                    TANGGAL 		 : 'TANGGAL', TANGGAL_TRANS 	 : 'TANGGAL_TRANS', KODE_BANK 		 : 'KODE_BANK',
-                    CORPORATE 		 : 'CORPORATE', REF_NUMBER 		 : 'REF_NUMBER', SEQ_NUMBER 		 : 'SEQ_NUMBER',
-                    NO_ACCOUNT 		 : 'NO_ACCOUNT', NO_VA 			 : 'NO_VA', JENIS 			 : 'JENIS', CURRENCY 		 : 'CURRENCY',
-                    NOMINAL 		 : 'NOMINAL', KETERANGAN 		 : 'KETERANGAN', CREATE_DATE 	 : 'CREATE_DATE', 
-                    CREDIT 			 : 'CREDIT', DEBIT 			 : 'DEBIT', FLAG 			 : 'FLAG', 
-                    NO_URUT 		 : 'NO_URUT', STATUS			 : 'STATUS', PLN_PRODUK 		 : 'PLN_PRODUK',
-                    PLN_NOUSULAN 	 : 'PLN_NOUSULAN', PLN_TGLUSULAN 	 : 'PLN_TGLUSULAN', 
-                    PLN_KD_DIST 	 : 'PLN_KD_DIST', PLN_VA 			 : 'PLN_VA', PLN_NAMA_VA 	 : 'PLN_NAMA_VA', 
-                    PLN_LBR 		 : 'PLN_LBR', PLN_RPTAG 		 : 'PLN_RPTAG',
-                    PLN_RPBK 		 : 'PLN_RPBK', PLN_TGLBAYAR 	 : 'PLN_TGLBAYAR', 
-                    PLN_TGLTRANS 	 : 'PLN_TGLTRANS', PLN_TGLAPPROVE 	 : 'PLN_TGLAPPROVE', 
-                    PLN_KD_VALIDASI  : 'PLN_KD_VALIDASI    ', PLN_TGL_VALIDASI : 'PLN_TGL_VALIDASI   ', 
-                    PLN_KET_VALIDASI : 'PLN_KET_VALIDASI   ', TGLINSERT		 : 'TGLINSERT'
+                const headers = {
+                    TANGGAL          : 'TANGGAL', TANGGAL_TRANS    : 'TANGGAL_TRANS', KODE_BANK        : 'KODE_BANK',
+                    CORPORATE        : 'CORPORATE', REF_NUMBER       : 'REF_NUMBER', SEQ_NUMBER       : 'SEQ_NUMBER',
+                    NO_ACCOUNT       : 'NO_ACCOUNT', NO_VA            : 'NO_VA', JENIS            : 'JENIS', CURRENCY         : 'CURRENCY',
+                    NOMINAL          : 'NOMINAL', KETERANGAN       : 'KETERANGAN', CREATE_DATE      : 'CREATE_DATE', 
+                    CREDIT           : 'CREDIT', DEBIT            : 'DEBIT', FLAG             : 'FLAG', 
+                    NO_URUT          : 'NO_URUT', STATUS           : 'STATUS', PLN_PRODUK       : 'PLN_PRODUK',
+                    PLN_NOUSULAN     : 'PLN_NOUSULAN', PLN_TGLUSULAN    : 'PLN_TGLUSULAN', 
+                    PLN_KD_DIST      : 'PLN_KD_DIST', PLN_VA           : 'PLN_VA', PLN_NAMA_VA      : 'PLN_NAMA_VA', 
+                    PLN_LBR          : 'PLN_LBR', 
+                    PLN_RPTAG        : 'PLN_RPTAG', PLN_RPBK         : 'PLN_RPBK', SELISIH          : 'SELISIH',
+                    PLN_TGLBAYAR     : 'PLN_TGLBAYAR', 
+                    PLN_TGLTRANS     : 'PLN_TGLTRANS', PLN_TGLAPPROVE   : 'PLN_TGLAPPROVE', 
+                    PLN_KD_VALIDASI  : 'PLN_KD_VALIDASI', PLN_TGL_VALIDASI : 'PLN_TGL_VALIDASI', 
+                    PLN_KET_VALIDASI : 'PLN_KET_VALIDASI', SELISIH_BK       : 'SELISIH_BK', TGLINSERT        : 'TGLINSERT'
                 };
                 
                 let totalRecords = 0;
@@ -914,10 +944,11 @@
                 let start = 0;
                 let allData = [];
                 let drawCounter = 1;
-                // showMessageDlg("Info", "Tray Proses export disini.");
+
+                const numericFields = ['NOMINAL', 'CREDIT', 'DEBIT', 'PLN_LBR', 'PLN_RPTAG', 'PLN_RPBK', 'SELISIH', 'SELISIH_BK'];
+                const sumColumns    = ['NOMINAL', 'CREDIT', 'DEBIT', 'PLN_LBR', 'PLN_RPTAG', 'PLN_RPBK', 'SELISIH', 'SELISIH_BK'];
 
                 while (true) {
-                   //  d.tanggal = $('#tgl_trans_value').val();
                     const params = new URLSearchParams();
                     params.append('act', 'detailData');
                     params.append('tanggal', $('#tgl_trans_value').val());
@@ -945,12 +976,14 @@
                     const formatted = data.map((item) => {
                         const row = {};
                         Object.keys(headers).forEach(key => {
-                            if (['NOMINAL', 'CREDIT', 'DEBIT', 'PLN_LBR', 'PLN_RPTAG', 'SELISIH_BK'].includes(key)) {
-                                row[key] = parseFloat(String(item[key] || '0').replace(/\./g, '').replace(/,/g, '.')) || 0;
+                            if (key === 'SELISIH') return;
+                            if (numericFields.includes(key)) {
+                                row[key] = parseIdNumber(item[key]);
                             } else {
-                                row[key] = String(item[key] || '');
+                                row[key] = String(item[key] ?? '');
                             }
                         });
+                        row['SELISIH'] = parseIdNumber(row['DEBIT']) - parseIdNumber(row['PLN_RPTAG']);
                         return row;
                     });
 
@@ -977,11 +1010,11 @@
 
                 const now = new Date();
                 const timestamp = String(now.getDate()).padStart(2, '0') + "/" + 
-                                  String(now.getMonth() + 1).padStart(2, '0') + "/" + 
-                                  now.getFullYear() + " " + 
-                                  String(now.getHours()).padStart(2, '0') + ":" + 
-                                  String(now.getMinutes()).padStart(2, '0') + ":" + 
-                                  String(now.getSeconds()).padStart(2, '0');
+                                String(now.getMonth() + 1).padStart(2, '0') + "/" + 
+                                now.getFullYear() + " " + 
+                                String(now.getHours()).padStart(2, '0') + ":" + 
+                                String(now.getMinutes()).padStart(2, '0') + ":" + 
+                                String(now.getSeconds()).padStart(2, '0');
 
                 const workbook = new ExcelJS.Workbook();
                 const worksheet = workbook.addWorksheet('Detail Rekon');
@@ -994,24 +1027,67 @@
                 ['B1', 'B2'].forEach(cellRef => {
                     worksheet.getCell(cellRef).font = { bold: true, size: 12, name: 'Arial' };
                 });
-                for (let i = 3; i <= 5; i++) {
+                for (let i = 3; i <= 4; i++) {
                     worksheet.getCell('B' + i).font = { bold: true, name: 'Arial' };
                 }
 
+                // --- PENGATURAN HEADER BERTINGKAT (BARIS 5 & BARIS 6) ---
                 const headerKeys = Object.keys(headers);
-                const tableHeaders = ['NO', ...headerKeys.map(k => headers[k])];
-                const headerRow = worksheet.getRow(5);
-                headerRow.values = tableHeaders;
-                
-                headerRow.eachCell({ includeEmpty: true }, (cell) => {
-                    cell.font = { bold: true, color: { argb: 'FFFFFF' }, name: 'Arial' };
-                    cell.fill = {
-                        type: 'pattern',
-                        pattern: 'solid',
-                        fgColor: { argb: '1F4E78' }
-                    };
-                    cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                const totalCols = headerKeys.length + 1;
+
+                const bankStartCol = headerKeys.indexOf('TANGGAL_TRANS') + 2;
+                const bankEndCol   = headerKeys.indexOf('FLAG') + 2;
+                const plnStartCol  = headerKeys.indexOf('NO_URUT') + 2;
+                const plnEndCol    = totalCols;
+
+                const topHeaderRow = worksheet.getRow(5);
+                const subHeaderRow = worksheet.getRow(6);
+                topHeaderRow.height = 22;
+                subHeaderRow.height = 22;
+
+                subHeaderRow.values = ['NO', ...headerKeys.map(k => headers[k].trim())];
+
+                worksheet.mergeCells(5, 1, 6, 1);
+                topHeaderRow.getCell(1).value = 'NO';
+
+                worksheet.mergeCells(5, 2, 6, 2);
+                topHeaderRow.getCell(2).value = 'TANGGAL';
+
+                if (bankEndCol >= bankStartCol) {
+                    worksheet.mergeCells(5, bankStartCol, 5, bankEndCol);
+                    topHeaderRow.getCell(bankStartCol).value = 'DATA BANK';
+                }
+
+                if (plnEndCol >= plnStartCol) {
+                    worksheet.mergeCells(5, plnStartCol, 5, plnEndCol);
+                    topHeaderRow.getCell(plnStartCol).value = 'DATA PLN';
+                }
+
+                const thinBorder = {
+                    top: { style: 'thin', color: { argb: 'D9D9D9' } },
+                    left: { style: 'thin', color: { argb: 'D9D9D9' } },
+                    bottom: { style: 'thin', color: { argb: 'D9D9D9' } },
+                    right: { style: 'thin', color: { argb: 'D9D9D9' } }
+                };
+
+                const headerFillColor = '1F4E78';
+
+                [topHeaderRow, subHeaderRow].forEach((row, idx) => {
+                    row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+                        if (colNumber < 1 || colNumber > totalCols) return;
+                        cell.font = { bold: true, color: { argb: 'FFFFFF' }, name: 'Arial', size: 10 };
+                        cell.fill = {
+                            type: 'pattern',
+                            pattern: 'solid',
+                            fgColor: { argb: idx === 0 ? '16365D' : headerFillColor }
+                        };
+                        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                        cell.border = thinBorder;
+                    });
                 });
+
+                // --- ISI DATA MULAI BARIS 7 ---
+                const dataStartRow = 7;
 
                 allData.forEach((item, index) => {
                     const rowValues = [
@@ -1023,9 +1099,11 @@
 
                     addedRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
                         cell.font = { name: 'Arial', size: 10 };
+                        cell.border = thinBorder;
                         
                         const headerKeyName = headerKeys[colNumber - 2]; 
-                        if (['NOMINAL', 'CREDIT', 'DEBIT', 'PLN_LBR', 'PLN_RPTAG', 'SELISIH_BK'].includes(headerKeyName)) {
+                        if (numericFields.includes(headerKeyName)) {
+                            cell.value = Number(cell.value) || 0;
                             cell.numFmt = '#,##0';
                             cell.alignment = { horizontal: 'right', vertical: 'middle' };
                         } else if (['PLN_NAMA_VA', 'KETERANGAN'].includes(headerKeyName)) {
@@ -1036,13 +1114,62 @@
                     });
                 });
 
+                // --- HITUNG TOTAL MANUAL & ISI BARIS TOTAL PALING BAWAH ---
+                const columnTotals = {};
+                sumColumns.forEach(colKey => {
+                    columnTotals[colKey] = allData.reduce((acc, row) => acc + (Number(row[colKey]) || 0), 0);
+                });
+
+                const dataEndRow = dataStartRow + allData.length - 1;
+                const totalRowNumber = dataEndRow + 1;
+                const totalRow = worksheet.getRow(totalRowNumber);
+                totalRow.height = 22;
+
+                totalRow.getCell(1).value = 'TOTAL';
+
+                headerKeys.forEach((key, idx) => {
+                    const excelColNum = idx + 2;
+                    const cell = totalRow.getCell(excelColNum);
+
+                    if (sumColumns.includes(key)) {
+                        cell.value = Number(columnTotals[key]) || 0;
+                        cell.numFmt = '#,##0';
+                        cell.alignment = { horizontal: 'right', vertical: 'middle' };
+                    } else {
+                        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                    }
+                });
+
+                // Warna background & font baris TOTAL disamakan dengan header sub-kolom (#1F4E78)
+                totalRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+                    if (colNumber < 1 || colNumber > totalCols) return;
+                    cell.font = { bold: true, color: { argb: 'FFFFFF' }, name: 'Arial', size: 10 };
+                    cell.fill = {
+                        type: 'pattern',
+                        pattern: 'solid',
+                        fgColor: { argb: headerFillColor }
+                    };
+                    cell.border = {
+                        top: { style: 'thin', color: { argb: 'FFFFFF' } },
+                        bottom: { style: 'double', color: { argb: 'FFFFFF' } },
+                        left: { style: 'thin', color: { argb: 'FFFFFF' } },
+                        right: { style: 'thin', color: { argb: 'FFFFFF' } }
+                    };
+                    if (colNumber === 1) {
+                        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                    }
+                });
+
+                // Hitung lebar kolom mulai baris 6 ke bawah (termasuk baris TOTAL)
                 worksheet.columns.forEach(column => {
                     let maxLen = 0;
-                    column.eachCell({ includeEmpty: true }, cell => {
-                        const len = cell.value ? String(cell.value).length : 10;
-                        if (len > maxLen) maxLen = len;
+                    column.eachCell({ includeEmpty: false }, cell => {
+                        if (cell.row >= 6) {
+                            const rawVal = cell.value != null ? String(cell.value) : '';
+                            if (rawVal.length > maxLen) maxLen = rawVal.length;
+                        }
                     });
-                    column.width = Math.min(Math.max(maxLen + 3, 12), 40);
+                    column.width = Math.min(Math.max(maxLen + 4, 12), 40);
                 });
 
                 const buffer = await workbook.xlsx.writeBuffer();
@@ -1054,7 +1181,7 @@
                 link.click();
                 document.body.removeChild(link);
                 URL.revokeObjectURL(link.href);
-           } catch (error) {
+            } catch (error) {
                 console.error("Export Error: ", error);
                 if (typeof showMessageDlg === "function") {
                     showMessageDlg("Error", "Gagal melakukan export data detail: " + error.message);
@@ -1065,7 +1192,6 @@
                 btn.prop('disabled', false).html('<i class="fa fa-file-excel"></i> <span>Export Detail Per-UPI</span>');
                 hideSpinner();
             }
-
         });
     });
 </script>

@@ -297,6 +297,9 @@
 </div>
 
 <script>
+    // Export Excel Detail
+    const formatRibuan = (angka) => new Intl.NumberFormat('id-ID').format(angka);
+
     function showSpinner() {
         const spinner = document.getElementById('spinnerOverlay');
         if (spinner) {
@@ -888,22 +891,19 @@
                 return;
             }
 
-
             try {
                  const headers = {
-                    TANGGAL 		 : 'TANGGAL', TANGGAL_TRANS 	 : 'TANGGAL_TRANS', KODE_BANK 		 : 'KODE_BANK',
-                    CORPORATE 		 : 'CORPORATE', REF_NUMBER 		 : 'REF_NUMBER', SEQ_NUMBER 		 : 'SEQ_NUMBER',
-                    NO_ACCOUNT 		 : 'NO_ACCOUNT', NO_VA 			 : 'NO_VA', JENIS 			 : 'JENIS', CURRENCY 		 : 'CURRENCY',
-                    NOMINAL 		 : 'NOMINAL', KETERANGAN 		 : 'KETERANGAN', CREATE_DATE 	 : 'CREATE_DATE', 
-                    CREDIT 			 : 'CREDIT', DEBIT 			 : 'DEBIT', FLAG 			 : 'FLAG', 
-                    NO_URUT 		 : 'NO_URUT', STATUS			 : 'STATUS', PLN_PRODUK 		 : 'PLN_PRODUK',
-                    PLN_NOUSULAN 	 : 'PLN_NOUSULAN', PLN_TGLUSULAN 	 : 'PLN_TGLUSULAN', 
-                    PLN_KD_DIST 	 : 'PLN_KD_DIST', PLN_VA 			 : 'PLN_VA', PLN_NAMA_VA 	 : 'PLN_NAMA_VA', 
-                    PLN_LBR 		 : 'PLN_LBR', PLN_RPTAG 		 : 'PLN_RPTAG',
-                    PLN_RPBK 		 : 'PLN_RPBK', PLN_TGLBAYAR 	 : 'PLN_TGLBAYAR', 
-                    PLN_TGLTRANS 	 : 'PLN_TGLTRANS', PLN_TGLAPPROVE 	 : 'PLN_TGLAPPROVE', 
-                    PLN_KD_VALIDASI  : 'PLN_KD_VALIDASI    ', PLN_TGL_VALIDASI : 'PLN_TGL_VALIDASI   ', 
-                    PLN_KET_VALIDASI : 'PLN_KET_VALIDASI   ', TGLINSERT		 : 'TGLINSERT'
+                    PLN_PRODUK		:	'PLN_PRODUK',       PLN_TGLAPPROVE	:	'PLN_TGLAPPROVE', 
+                    PLN_KD_DIST		:	'PLN_KD_DIST',      PLN_VA			:	'PLN_VA', 
+                    PLN_NAMA_VA		:	'PLN_NAMA_VA',      PLN_NOUSULAN	:	'PLN_NOUSULAN', 
+                    PLN_LBR			:	'PLN_LBR',          PLN_RPTAG		:	'PLN_RPTAG', 
+                    PLN_RPBK		:	'PLN_RPBK',         PLN_TGLBAYAR	:	'PLN_TGLBAYAR', 
+                    PLN_TGLTRANS	:	'PLN_TGLTRANS',     KODE_BANK		:	'KODE_BANK',
+                    NAMA_BANK		:	'NAMA_BANK',        JENIS			:	'JENIS', 
+                    DEBET_BANK		:	'DEBET_BANK',       SELISIH_TRANS	:	'SELISIH_TRANS', 
+                    KET_BANK		:	'KET_BANK',         STATUS			:	'STATUS', 
+                    TGL_DEBET_BANK	:	'TGL_DEBET_BANK',   PLN_TGL_VALIDASI:	'PLN_TGL_VALIDASI', 
+                    PLN_KET_VALIDASI:	'PLN_KET_VALIDASI'
                 };
                 
                 let totalRecords = 0;
@@ -915,8 +915,6 @@
                 // showMessageDlg("Info", "Tray Proses export disini.");
 
                 while (true) {
-                   //  d.tanggal = $('#tgl_trans_value').val();
-                    const params = new URLSearchParams();
                     params.append('act', 'detailData');
                     params.append('tanggal', $('#tgl_trans_value').val());
                     params.append('start', start);
@@ -943,7 +941,7 @@
                     const formatted = data.map((item) => {
                         const row = {};
                         Object.keys(headers).forEach(key => {
-                            if (['NOMINAL', 'CREDIT', 'DEBIT', 'PLN_LBR', 'PLN_RPTAG', 'SELISIH_BK'].includes(key)) {
+                            if (['PLN_LBR', 'CREDIT', 'DEBIT', 'PLN_RPTAG', 'PLN_RPTAG', 'DEBET_BANK', 'SELISIH_TRANS'].includes(key)) {
                                 row[key] = parseFloat(String(item[key] || '0').replace(/\./g, '').replace(/,/g, '.')) || 0;
                             } else {
                                 row[key] = String(item[key] || '');
@@ -986,19 +984,19 @@
 
                 worksheet.getCell('B1').value = "MANAGEMENT INSTANSI VERTIKAL";
                 worksheet.getCell('B2').value = "REKONSILIASI PELUNASAN PLN VS DEBET BANK";
-                worksheet.getCell('B8').value = "TANGGAL DOWNLOAD";
-                worksheet.getCell('C8').value = ": " + timestamp;
+                worksheet.getCell('B3').value = "TANGGAL DOWNLOAD";
+                worksheet.getCell('C3').value = ": " + timestamp;
 
                 ['B1', 'B2'].forEach(cellRef => {
                     worksheet.getCell(cellRef).font = { bold: true, size: 12, name: 'Arial' };
                 });
-                for (let i = 3; i <= 8; i++) {
+                for (let i = 3; i <= 5; i++) {
                     worksheet.getCell('B' + i).font = { bold: true, name: 'Arial' };
                 }
 
                 const headerKeys = Object.keys(headers);
                 const tableHeaders = ['NO', ...headerKeys.map(k => headers[k])];
-                const headerRow = worksheet.getRow(10);
+                const headerRow = worksheet.getRow(5);
                 headerRow.values = tableHeaders;
                 
                 headerRow.eachCell({ includeEmpty: true }, (cell) => {
@@ -1023,10 +1021,10 @@
                         cell.font = { name: 'Arial', size: 10 };
                         
                         const headerKeyName = headerKeys[colNumber - 2]; 
-                        if (['PLN_RPTAG', 'PLN_RPBK', 'BANK_RPTAG', 'BANK_RPBK', 'PLN_RPBK'].includes(headerKeyName)) {
+                        if (['PLN_LBR', 'CREDIT', 'DEBIT', 'PLN_RPTAG', 'PLN_RPTAG', 'DEBET_BANK', 'SELISIH_TRANS'].includes(headerKeyName)) {
                             cell.numFmt = '#,##0';
                             cell.alignment = { horizontal: 'right', vertical: 'middle' };
-                        } else if (['SATKER', 'PLN_NAMA', 'KETERANGAN'].includes(headerKeyName)) {
+                        } else if (['PLN_NAMA_VA', 'KETERANGAN'].includes(headerKeyName)) {
                             cell.alignment = { horizontal: 'left', vertical: 'middle' };
                         } else {
                             cell.alignment = { horizontal: 'center', vertical: 'middle' };
